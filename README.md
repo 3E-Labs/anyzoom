@@ -7,7 +7,7 @@
 <p align="center">Zoom and pan for any webcam on Windows 11.</p>
 
 <p align="center">
-  <a href="https://github.com/3E-Labs/anyzoom/releases">Download</a> ·
+  <a href="#download">Download</a> ·
   <a href="#install">Install</a> ·
   <a href="#using-it">Using it</a> ·
   <a href="#how-it-moves">How it moves</a> ·
@@ -42,6 +42,28 @@ component.
   <img src="docs/images/before-after.jpg" width="880" alt="Left: the whole webcam picture with a blue frame around the part that is sent. Right: the framed part, which is what call apps receive">
 </p>
 
+## Download
+
+Go to the [latest release](https://github.com/3E-Labs/anyzoom/releases/latest)
+and download the zip from the **Assets** list at the bottom of that page. For
+version 0.1.0 it is **`anyzoom-v0.1.0-windows-x64.zip`**. The release also has
+`SHA256SUMS`, a text file with the zip's checksum, if you want to check the
+download.
+
+### "Windows protected your PC"
+
+This release is not code-signed, so Windows does not know who made it. When
+you first open anyzoom or `install.cmd`, Windows may show a blue box that says
+**Windows protected your PC**. Click **More info**, then **Run anyway**.
+
+Windows may then ask *"Do you want to allow this app to make changes to your
+device?"* That is the installer asking for administrator permission (see
+Install below). Click **Yes**. If it asks for an administrator's password
+instead, someone who has one on this PC has to type it.
+
+If you would rather not trust a download, build it yourself from this source
+(see [Build from source](#build-from-source)).
+
 ## Requirements
 
 - **Windows 11.** Windows 10 is not supported: the virtual camera uses a feature Windows 10 does not have.
@@ -50,7 +72,7 @@ component.
 
 ## Install
 
-1. Download the zip from the [releases page](https://github.com/3E-Labs/anyzoom/releases). Right-click it, choose **Extract All**, and open the folder that appears.
+1. Right-click the downloaded zip, choose **Extract All**, and open the folder that appears. It contains `install.cmd`, `uninstall.cmd` and the program files.
 2. Double-click **install.cmd**. Windows asks *"Do you want to allow this app to make changes to your device?"* Click **Yes**. This happens once, to add anyzoom Camera. When the window says *anyzoom is installed*, press Enter to close it.
 3. Open **anyzoom** from the Start Menu: press the Windows key and type `anyzoom`.
 4. In your call app (Zoom, Google Meet, Microsoft Teams, Discord or OBS), open its camera or video settings and choose **anyzoom Camera**.
@@ -73,12 +95,6 @@ skip them, and you can open them again from the bottom of the window.
 </p>
 
 <p align="center"><sub>Setup screens drawn from the app's own interface code in a browser, not Windows screenshots. The camera picture is Triple E.</sub></p>
-
-### "Windows protected your PC"
-
-This first release is not code-signed, so SmartScreen may warn when you run
-it. Choose **More info**, then **Run anyway**. If you would rather not trust a
-download, build it yourself from this source (see [Build from source](#build-from-source)).
 
 ### Remove anyzoom
 
@@ -257,8 +273,9 @@ Tests: `cargo test -p anyzoom-core` (zoom and crop, scaling, easing, pacing,
 the frame file, settings; any platform) and `npm test` in `app/` (the
 window's input handling). The Windows-only parts are checked by hand with
 [docs/manual-test-checklist.md](docs/manual-test-checklist.md). Every pull
-request runs both test suites and a Windows build; a version tag also attaches
-`anyzoom-v<version>-windows-x64.zip` to the release.
+request runs both test suites and a Windows build. A version tag builds the zip
+and attaches it to the release, unless that release already has assets: then
+the workflow leaves the release as it is.
 
 ## Security
 
