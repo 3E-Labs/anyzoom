@@ -29,8 +29,8 @@ pub fn show_window(app: &AppHandle) {
 
 pub fn build(app: &AppHandle) -> tauri::Result<()> {
     let open = MenuItem::with_id(app, "open", "Open anyzoom", true, None::<&str>)?;
-    let reset = MenuItem::with_id(app, "reset", "Reset zoom", true, None::<&str>)?;
-    let quit = MenuItem::with_id(app, "quit", "Quit", true, None::<&str>)?;
+    let reset = MenuItem::with_id(app, "reset", "Show whole picture", true, None::<&str>)?;
+    let quit = MenuItem::with_id(app, "quit", "Quit anyzoom", true, None::<&str>)?;
     let menu = Menu::with_items(app, &[&open, &reset, &quit])?;
     let mut tray = TrayIconBuilder::with_id("anyzoom")
         .tooltip("anyzoom")

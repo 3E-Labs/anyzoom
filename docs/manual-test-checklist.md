@@ -14,13 +14,20 @@ ffmpeg -f dshow -i video="anyzoom Camera (Windows Virtual Camera)" -frames:v 1 s
 - [ ] anyzoom appears in the Start Menu and starts from it
 - [ ] A second launch brings the first window forward instead of opening another
 
+## First run
+
+- [ ] A new settings file opens the three setup steps: pick your camera, frame yourself, use it in a call app
+- [ ] Skip setup or Finish opens the main window, and a restart does not show the steps again
+- [ ] "Show the setup steps again" at the bottom of the window opens them
+- [ ] Step 3 shows the setup banner when anyzoom Camera is not registered, and no banner once it is
+
 ## Virtual camera
 
 - [ ] `ffmpeg -list_devices true -f dshow -i dummy` lists "anyzoom Camera (Windows Virtual Camera)"
 - [ ] A frame grabbed at the default size is 1280×720 and shows the live picture
 - [ ] A frame grabbed with `-video_size 1920x1080` is 1920×1080
 - [ ] With the output set to 1080p in the window, both sizes still work
-- [ ] The status line says IN USE while another app shows the camera, IDLE after
+- [ ] The top bar says In use right now while another app shows the camera, and Ready for calls after
 
 ## Camera light
 
@@ -31,18 +38,18 @@ ffmpeg -f dshow -i video="anyzoom Camera (Windows Virtual Camera)" -frames:v 1 s
 
 ## Zoom and pan
 
-- [ ] Slider moves the zoom smoothly from 1.00× to 4.00×
+- [ ] Slider moves the zoom smoothly from 1.00× to 4.00×; the + and − buttons step it by 0.10×
 - [ ] Mouse wheel on the picture zooms
-- [ ] Dragging the frame pans; the frame cannot leave the picture
-- [ ] Double-clicking the frame, and the Reset button, return to 1.00×
+- [ ] Dragging the blue box pans; the box cannot leave the picture
+- [ ] Double-clicking the box, and "Show whole picture", return to 1.00×
 - [ ] What ffmpeg captures matches the frame shown in the window
 
-## Hotkeys
+## Keyboard shortcuts
 
-- [ ] Each default hotkey works while another app is in front
-- [ ] Rebinding one works immediately
-- [ ] Binding a combination another program owns shows "Not working" under it; the rest still work
-- [ ] Backspace while rebinding clears the hotkey
+- [ ] Each default shortcut works while another app is in front
+- [ ] Changing one works immediately
+- [ ] A combination another program uses shows a message under it; the rest still work
+- [ ] Backspace while changing a shortcut clears it
 
 ## Trouble
 
@@ -54,9 +61,9 @@ ffmpeg -f dshow -i video="anyzoom Camera (Windows Virtual Camera)" -frames:v 1 s
 ## Tray, settings, exit
 
 - [ ] Closing the window keeps the tray icon and the virtual camera
-- [ ] Tray > Reset zoom works; tray > Open shows the window
-- [ ] Tray > Quit removes anyzoom Camera from the device list
-- [ ] Camera, zoom, pan, output size and hotkeys survive a restart
+- [ ] Tray > Show whole picture works; tray > Open shows the window
+- [ ] Tray > Quit anyzoom removes anyzoom Camera from the device list
+- [ ] Camera, zoom, pan, picture size and shortcuts survive a restart
 - [ ] Start with Windows on: after sign-in anyzoom is in the tray with no window
 
 ## Uninstall

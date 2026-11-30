@@ -82,6 +82,7 @@ mod app {
                 commands::set_hotkey,
                 commands::set_start_with_windows,
                 commands::set_preview_wanted,
+                commands::set_first_run_done,
                 commands::get_preview,
             ])
             .setup(|app| {

@@ -18,6 +18,7 @@ export type Settings = {
   output: Output;
   hotkeys: Record<HotkeyAction, string>;
   start_with_windows: boolean;
+  first_run_done: boolean;
 };
 
 export type Status = {
@@ -49,6 +50,7 @@ export const api = {
   setHotkey: (action: HotkeyAction, accelerator: string) => invoke<void>("set_hotkey", { action, accelerator }),
   setStartWithWindows: (on: boolean) => invoke<void>("set_start_with_windows", { on }),
   setPreviewWanted: (on: boolean) => invoke<void>("set_preview_wanted", { on }),
+  setFirstRunDone: (on: boolean) => invoke<void>("set_first_run_done", { on }),
   getPreview: () => invoke<Preview | null>("get_preview"),
 };
 
@@ -127,9 +129,9 @@ export function eventToAccelerator(e: KeyLike): string | null {
 export const ACTION_LABELS: Record<HotkeyAction, string> = {
   zoom_in: "Zoom in",
   zoom_out: "Zoom out",
-  reset: "Reset",
-  pan_left: "Move left",
-  pan_right: "Move right",
-  pan_up: "Move up",
-  pan_down: "Move down",
+  reset: "Whole picture",
+  pan_left: "Move the box left",
+  pan_right: "Move the box right",
+  pan_up: "Move the box up",
+  pan_down: "Move the box down",
 };

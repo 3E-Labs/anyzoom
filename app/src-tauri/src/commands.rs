@@ -103,6 +103,12 @@ pub fn set_start_with_windows(app: AppHandle, state: State<'_, AppState>, on: bo
     Ok(())
 }
 
+/// Remembers that the guided first-run steps are finished or skipped.
+#[tauri::command]
+pub fn set_first_run_done(state: State<'_, AppState>, on: bool) {
+    state.update(|s| s.first_run_done = on);
+}
+
 /// The page may ask for the preview, but it only gets it while the window
 /// can really be seen: the camera light must never be on for a hidden window.
 #[tauri::command]

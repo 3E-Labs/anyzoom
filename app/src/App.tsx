@@ -1,10 +1,7 @@
 import { listen } from "@tauri-apps/api/event";
 import { useCallback, useEffect, useRef, useState } from "react";
-import { CameraPicker } from "./components/CameraPicker";
-import { HotkeyList } from "./components/HotkeyList";
-import { Preview } from "./components/Preview";
-import { StatusLine } from "./components/StatusLine";
-import { ZoomSlider } from "./components/ZoomSlider";
+import { Home } from "./screens/Home";
+import { Setup } from "./screens/Setup";
 import { api, type AppState, type Camera, type HotkeyAction, type Output, type Preview as PreviewData, type View } from "./lib/api";
 
 const HOME: View = { zoom: 1, pan_x: 0, pan_y: 0 };
@@ -14,6 +11,8 @@ export default function App() {
   const [cameras, setCameras] = useState<Camera[]>([]);
   const [preview, setPreview] = useState<PreviewData | null>(null);
   const [view, setView] = useState<View>(HOME);
+  // null until the saved settings are known; then true while the guided steps are open
+  const [setupOpen, setSetupOpen] = useState<boolean | null>(null);
   const [startError, setStartError] = useState<string | null>(null);
   // while the user is moving the slider or frame, their hand wins over polled state
   const touchedAt = useRef(0);
@@ -43,9 +42,13 @@ export default function App() {
     };
   }, [refreshState, refreshCameras]);
 
+  // The first time settings are known, open the guided steps if they were never finished.
+  useEffect(() => {
+    if (state && setupOpen === null) setSetupOpen(!state.settings.first_run_done);
+  }, [state, setupOpen]);
+
   // Whether the camera runs for the preview is decided by the app itself from
   // the real window state (shown, hidden, minimised), not by this page.
-
   useEffect(() => {
     let alive = true;
     let timer: ReturnType<typeof setTimeout>;
@@ -80,85 +83,62 @@ export default function App() {
     [refreshState],
   );
 
-  if (!state) return null;
-  const { settings, status } = state;
+  const changeCamera = useCallback((id: string | null) => {
+    api.setCamera(id).then(refreshState, refreshState);
+  }, [refreshState]);
+
+  const changeOutput = useCallback((output: Output) => {
+    api.setOutput(output).then(refreshState, refreshState);
+  }, [refreshState]);
+
+  const changeStartWithWindows = useCallback(
+    (on: boolean) => {
+      api
+        .setStartWithWindows(on)
+        .then(() => setStartError(null), (err) => setStartError(String(err)))
+        .then(refreshState);
+    },
+    [refreshState],
+  );
+
+  const finishSetup = useCallback(() => {
+    setSetupOpen(false);
+    api.setFirstRunDone(true).then(refreshState, refreshState);
+  }, [refreshState]);
+
+  if (!state || setupOpen === null) return null;
+
+  if (setupOpen) {
+    return (
+      <Setup
+        state={state}
+        cameras={cameras}
+        preview={preview}
+        view={view}
+        onView={changeView}
+        onReset={resetView}
+        onCamera={changeCamera}
+        onRefreshCameras={refreshCameras}
+        onDone={finishSetup}
+      />
+    );
+  }
 
   return (
-    <div className="shell">
-      <main className="stage">
-        <header className="flex items-baseline justify-between">
-          <span className="wordmark">anyzoom</span>
-          <span className="readout">
-            PAN // {view.pan_x >= 0 ? "+" : "−"}
-            {Math.abs(view.pan_x).toFixed(2)} {view.pan_y >= 0 ? "+" : "−"}
-            {Math.abs(view.pan_y).toFixed(2)}
-          </span>
-        </header>
-        <Preview preview={preview} status={status} view={view} onView={changeView} />
-        <ZoomSlider view={view} onView={changeView} onReset={resetView} />
-      </main>
-
-      <aside className="side">
-        <section className="group">
-          <h3>Camera</h3>
-          <CameraPicker
-            cameras={cameras}
-            selected={settings.camera_id}
-            onRefresh={refreshCameras}
-            onSelect={(id) => api.setCamera(id).then(refreshState)}
-          />
-          <p className="hint">In your call app, choose “anyzoom Camera”.</p>
-        </section>
-
-        <section className="group">
-          <h3>Picture sent to apps</h3>
-          <div className="segmented">
-            {(["720p", "1080p"] as Output[]).map((o) => (
-              <button key={o} type="button" aria-pressed={settings.output === o} onClick={() => api.setOutput(o).then(refreshState)}>
-                {o}
-              </button>
-            ))}
-          </div>
-          <div className="mt-3 flex items-center justify-between">
-            <span className="hint" style={{ margin: 0 }}>
-              Scroll or drag on the picture to frame it.
-            </span>
-            <button type="button" className="btn" onClick={resetView}>
-              Reset
-            </button>
-          </div>
-        </section>
-
-        <section className="group">
-          <h3>Hotkeys</h3>
-          <HotkeyList hotkeys={settings.hotkeys} errors={state.hotkey_errors} onChange={changeHotkey} />
-          <p className="hint">They work while any app is in front. Click one to change it.</p>
-        </section>
-
-        <section className="group">
-          <label className="switch">
-            <span>
-              Start with Windows
-              <span className="hint" style={{ display: "block", margin: 0 }}>
-                The camera is ready before your call starts.
-              </span>
-            </span>
-            <input
-              type="checkbox"
-              checked={settings.start_with_windows}
-              onChange={(e) =>
-                api
-                  .setStartWithWindows(e.target.checked)
-                  .then(() => setStartError(null), (err) => setStartError(String(err)))
-                  .then(refreshState)
-              }
-            />
-          </label>
-          {startError && <p className="error">Could not change this: {startError}</p>}
-        </section>
-      </aside>
-
-      <StatusLine status={status} version={state.version} />
-    </div>
+    <Home
+      state={state}
+      cameras={cameras}
+      preview={preview}
+      view={view}
+      startError={startError}
+      onView={changeView}
+      onReset={resetView}
+      onCamera={changeCamera}
+      onRefreshCameras={refreshCameras}
+      onOutput={changeOutput}
+      onHotkey={changeHotkey}
+      onStartWithWindows={changeStartWithWindows}
+      onOpenSetup={() => setSetupOpen(true)}
+    />
   );
 }

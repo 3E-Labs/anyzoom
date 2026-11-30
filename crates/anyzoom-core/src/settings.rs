@@ -106,6 +106,8 @@ pub struct Settings {
     pub output: Output,
     pub hotkeys: Hotkeys,
     pub start_with_windows: bool,
+    /// Set once the guided first-run steps are finished or skipped; until then they open at start.
+    pub first_run_done: bool,
 }
 
 impl Settings {
@@ -134,6 +136,7 @@ mod tests {
         assert_eq!(s.view, View::new());
         assert_eq!(s.output, Output::P720);
         assert!(!s.start_with_windows);
+        assert!(!s.first_run_done, "the guided steps open on the first start");
         assert_eq!(s.hotkeys.zoom_in, "Ctrl+Alt+=");
         assert_eq!(s.hotkeys.zoom_out, "Ctrl+Alt+-");
         assert_eq!(s.hotkeys.reset, "Ctrl+Alt+0");
@@ -158,7 +161,18 @@ mod tests {
         s.output = Output::P1080;
         s.hotkeys.reset = "Ctrl+Shift+R".into();
         s.start_with_windows = true;
+        s.first_run_done = true;
         assert_eq!(Settings::from_json_or_default(&s.to_json()), s);
+    }
+
+    #[test]
+    fn settings_saved_before_the_guided_steps_still_load() {
+        // a settings file written by an earlier version has no first_run_done field
+        let old = r#"{"camera_id":null,"view":{"zoom":1.5,"pan_x":0.0,"pan_y":0.0},"output":"720p","start_with_windows":true}"#;
+        let s = Settings::from_json_or_default(old);
+        assert!(s.start_with_windows);
+        assert_eq!(s.view.zoom, 1.5);
+        assert!(!s.first_run_done);
     }
 
     #[test]

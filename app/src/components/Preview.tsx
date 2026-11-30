@@ -1,5 +1,6 @@
 import { useRef, useState } from "react";
-import { cropToPercent, dragToPan, formatZoom, wheelToZoom, type Preview as PreviewData, type Status, type View } from "../lib/api";
+import { cropToPercent, dragToPan, wheelToZoom, type Preview as PreviewData, type Status, type View } from "../lib/api";
+import { cameraProblem, type Problem } from "../lib/plain";
 
 type Props = {
   preview: PreviewData | null;
@@ -8,7 +9,7 @@ type Props = {
   onView: (view: View) => void;
 };
 
-/** The whole camera picture, with a frame around the part other apps receive. */
+/** The whole camera picture, with a blue box around the part your call receives. */
 export function Preview({ preview, status, view, onView }: Props) {
   const box = useRef<HTMLDivElement>(null);
   const drag = useRef<{ x: number; y: number; view: View } | null>(null);
@@ -17,28 +18,30 @@ export function Preview({ preview, status, view, onView }: Props) {
   const src = preview?.src ?? status.src_size ?? [16, 9];
   const ratio = src[0] > 0 && src[1] > 0 ? src[0] / src[1] : 16 / 9;
 
-  const notice = status.camera_error
-    ? { title: "Camera unavailable", body: cameraHelp(status.camera_error) }
+  const notice: Problem | null = status.camera_error
+    ? cameraProblem(status.camera_error)
     : !preview
-      ? { title: "Starting the camera", body: "The picture appears here in a moment." }
+      ? { title: "Starting your camera", body: "The picture appears here in a moment." }
       : null;
 
   const crop = preview ? cropToPercent(preview.crop, preview.src) : null;
+  const zoomed = view.zoom > 1.001;
 
   return (
-    <div className="preview-wrap">
+    <div className="picture">
       <div
         ref={box}
-        className="preview"
+        className={`frame${preview ? "" : " empty"}`}
         style={{ aspectRatio: `${ratio}`, width: `min(100cqw, ${ratio.toFixed(4)} * 100cqh)` }}
         onWheel={(e) => onView({ ...view, zoom: wheelToZoom(view.zoom, e.deltaY) })}
       >
         {preview && <img src={`data:image/jpeg;base64,${preview.jpeg_base64}`} alt="Live picture from your camera" draggable={false} />}
         {crop && !notice && (
           <div
-            className={`crop${dragging ? " dragging" : ""}${view.zoom <= 1.001 ? " fixed" : ""}`}
+            className={`crop${dragging ? " dragging" : ""}${zoomed ? "" : " fixed"}`}
             style={{ left: `${crop.left}%`, top: `${crop.top}%`, width: `${crop.width}%`, height: `${crop.height}%` }}
             onPointerDown={(e) => {
+              if (!zoomed) return;
               e.currentTarget.setPointerCapture(e.pointerId);
               drag.current = { x: e.clientX, y: e.clientY, view };
               setDragging(true);
@@ -59,29 +62,25 @@ export function Preview({ preview, status, view, onView }: Props) {
             }}
             onDoubleClick={() => onView({ zoom: 1, pan_x: 0, pan_y: 0 })}
           >
-            <span className={`crop-tag${crop.top < 6 ? " inside" : ""}`}>ZOOM // {formatZoom(view.zoom)}</span>
-          </div>
-        )}
-        {notice && (
-          <div className="notice">
-            <h2>{notice.title}</h2>
-            <p>{notice.body}</p>
+            {zoomed && <span className="crop-tag">Your call sees this part</span>}
           </div>
         )}
       </div>
+      {notice && (
+        <div className="notice">
+          <div className={`notice-card${status.camera_error ? "" : " calm"}`}>
+            <div className="accent" />
+            <h2>{notice.title}</h2>
+            <p>{notice.body}</p>
+            {notice.detail && (
+              <details className="details">
+                <summary>What the error says</summary>
+                <code>{notice.detail}</code>
+              </details>
+            )}
+          </div>
+        </div>
+      )}
     </div>
   );
-}
-
-function cameraHelp(error: string): string {
-  if (error.includes("in use")) {
-    return "Another app is using this camera, or Windows privacy settings block it. Close the other app, or point it at “anyzoom Camera” instead. anyzoom keeps trying.";
-  }
-  if (error.includes("not found")) {
-    return "No camera is connected, or the chosen one was unplugged. Plug it in or pick another camera. anyzoom keeps trying.";
-  }
-  if (error.includes("disconnected")) {
-    return "The camera stopped sending video. Check the cable. anyzoom keeps trying.";
-  }
-  return `${error}. anyzoom keeps trying.`;
 }

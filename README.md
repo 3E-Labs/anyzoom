@@ -55,6 +55,10 @@ component.
 3. Open **anyzoom** from the Start Menu.
 4. In your call app, choose **anyzoom Camera** as the camera.
 
+The first time anyzoom opens, it walks you through three short steps: pick
+your camera, frame yourself, then choose anyzoom Camera in your call app. You
+can skip them, and you can open them again from the bottom of the window.
+
 To remove it, run `uninstall.cmd` from `C:\Program Files\anyzoom`.
 
 ### "Windows protected your PC"
@@ -66,15 +70,15 @@ download, build it yourself from this source (see [Build from source](#build-fro
 ## Using it
 
 <p align="center">
-  <img src="docs/images/window.png" width="760" alt="The anyzoom window: the camera picture with a blue frame at 1.80× zoom, the zoom ruler below it, and a side column with the camera, output size, hotkeys and Start with Windows">
+  <img src="docs/images/window.png" width="760" alt="The anyzoom window: the camera picture with a blue box at 1.80× zoom, the zoom control below it, and a side column with your camera, picture size, keyboard shortcuts and Start with Windows">
 </p>
 
-- Drag the slider, or scroll on the picture, to zoom.
-- Drag the blue frame to choose which part of the picture is sent. Double-click
-  it to reset.
-- Hotkeys work while any app is in front (see [How it moves](#how-it-moves)).
-  Click a hotkey in the window to change it. If another program already owns
-  a combination, anyzoom tells you which one is not working.
+- Use the slider, the + and − buttons, or scroll on the picture, to zoom.
+- Drag the blue box to choose which part of the picture your call receives.
+  Double-click it to show the whole picture again.
+- Keyboard shortcuts work while any app is in front (see [How it moves](#how-it-moves)).
+  Click a shortcut in the window to change it. If another program already uses
+  those keys, anyzoom says so under the shortcut.
 - Zoom and moves glide rather than jump, so a change during a call looks like
   a camera move, not a cut.
 - Closing the window keeps anyzoom running in the system tray, so your call
