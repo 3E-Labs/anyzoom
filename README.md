@@ -221,8 +221,9 @@ cargo build --release -p anyzoom-vcam-win --lib
 cargo build --release -p anyzoom-app --features custom-protocol
 ```
 
-Copy `target\release\anyzoom.exe` and `anyzoom_vcam.dll` next to the files in
-`scripts\` and run `install.cmd`.
+Copy `target\release\anyzoom.exe`, `anyzoom_vcam.dll` and `WebView2Loader.dll` next to
+the files in `scripts\` and run `install.cmd`. The loader comes from the build
+(`target\release\WebView2Loader.dll`, copied there by the `webview2-com-sys` crate).
 
 On Linux or WSL you can cross-compile with `cargo-xwin`: see
 `scripts/build.sh` and `scripts/package.sh`.

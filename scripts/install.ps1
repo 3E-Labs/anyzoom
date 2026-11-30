@@ -1,5 +1,5 @@
 # Installs anyzoom for this PC.
-#   - copies anyzoom.exe and anyzoom_vcam.dll to C:\Program Files\anyzoom
+#   - copies anyzoom.exe, anyzoom_vcam.dll and WebView2Loader.dll to C:\Program Files\anyzoom
 #   - registers the virtual camera component (this is why it asks for admin)
 #   - adds a Start Menu shortcut
 # Run it from the unzipped folder: right-click > "Run with PowerShell", or
@@ -23,7 +23,7 @@ try {
     $source = Split-Path -Parent $PSCommandPath
     $target = Join-Path $env:ProgramFiles 'anyzoom'
     $clsid  = '{3E3E3E3E-A11C-4A00-9D00-616E797A6F01}'
-    foreach ($file in 'anyzoom.exe', 'anyzoom_vcam.dll') {
+    foreach ($file in 'anyzoom.exe', 'anyzoom_vcam.dll', 'WebView2Loader.dll') {
         if (-not (Test-Path (Join-Path $source $file))) { throw "$file is missing next to install.ps1" }
     }
 
@@ -39,6 +39,8 @@ try {
     }
     Copy-Item (Join-Path $source 'anyzoom_vcam.dll') $dll -Force
     Copy-Item (Join-Path $source 'anyzoom.exe') $target -Force
+    # anyzoom.exe loads this from its own folder at start; without it the app does not open.
+    Copy-Item (Join-Path $source 'WebView2Loader.dll') $target -Force
     foreach ($extra in 'uninstall.ps1', 'uninstall.cmd', 'README.md', 'LICENSE') {
         if (Test-Path (Join-Path $source $extra)) { Copy-Item (Join-Path $source $extra) $target -Force }
     }

@@ -38,7 +38,7 @@ jobs:
           $version = (Select-String -Path Cargo.toml -Pattern '^version = "(.*)"').Matches[0].Groups[1].Value
           $name = "anyzoom-v$version-windows-x64"
           New-Item -ItemType Directory -Path "dist/$name" -Force | Out-Null
-          Copy-Item target/release/anyzoom.exe, target/release/anyzoom_vcam.dll, scripts/install.ps1, scripts/install.cmd, scripts/uninstall.ps1, scripts/uninstall.cmd, README.md, LICENSE "dist/$name/"
+          Copy-Item target/release/anyzoom.exe, target/release/anyzoom_vcam.dll, target/release/WebView2Loader.dll, scripts/install.ps1, scripts/install.cmd, scripts/uninstall.ps1, scripts/uninstall.cmd, README.md, LICENSE "dist/$name/"
           Compress-Archive -Path "dist/$name" -DestinationPath "dist/$name.zip"
       - uses: actions/upload-artifact@v4
         with:
