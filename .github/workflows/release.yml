@@ -37,8 +37,13 @@ jobs:
         run: |
           $version = (Select-String -Path Cargo.toml -Pattern '^version = "(.*)"').Matches[0].Groups[1].Value
           $name = "anyzoom-v$version-windows-x64"
+          # webview2-com-sys writes WebView2Loader.dll to its build output (out\x64), not to target\release.
+          # The MSVC build links the loader into anyzoom.exe; the DLL is still shipped so install.ps1 and the zip keep the tested layout.
+          $loader = Get-ChildItem -Path target/release/build -Recurse -Filter WebView2Loader.dll | Where-Object { $_.DirectoryName -like '*\out\x64' } | Select-Object -First 1
+          if (-not $loader) { throw 'WebView2Loader.dll not found under target/release/build (webview2-com-sys out\x64)' }
+          $loaderPath = $loader.FullName
           New-Item -ItemType Directory -Path "dist/$name" -Force | Out-Null
-          Copy-Item target/release/anyzoom.exe, target/release/anyzoom_vcam.dll, target/release/WebView2Loader.dll, scripts/install.ps1, scripts/install.cmd, scripts/uninstall.ps1, scripts/uninstall.cmd, README.md, LICENSE "dist/$name/"
+          Copy-Item target/release/anyzoom.exe, target/release/anyzoom_vcam.dll, $loaderPath, scripts/install.ps1, scripts/install.cmd, scripts/uninstall.ps1, scripts/uninstall.cmd, README.md, LICENSE "dist/$name/"
           Compress-Archive -Path "dist/$name" -DestinationPath "dist/$name.zip"
       - uses: actions/upload-artifact@v4
         with:
