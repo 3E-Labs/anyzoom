@@ -44,28 +44,51 @@ component.
 
 ## Requirements
 
-- Windows 11 (the virtual camera uses a feature Windows 10 does not have)
-- Any webcam Windows can see
+- **Windows 11.** Windows 10 is not supported: the virtual camera uses a feature Windows 10 does not have.
+- **A webcam** that Windows can see.
+- **Microsoft WebView2**, the component the anyzoom window is built on. Windows 11 normally has it already. If the anyzoom window does not open, download the *Evergreen Bootstrapper* from [Microsoft's WebView2 page](https://developer.microsoft.com/microsoft-edge/webview2/), run it, then open anyzoom again.
 
 ## Install
 
-1. Download the zip from the [releases page](https://github.com/3E-Labs/anyzoom/releases) and unzip it anywhere.
-2. Double-click `install.cmd`. Windows asks for administrator permission once,
-   to register the virtual camera.
-3. Open **anyzoom** from the Start Menu.
-4. In your call app, choose **anyzoom Camera** as the camera.
+1. Download the zip from the [releases page](https://github.com/3E-Labs/anyzoom/releases). Right-click it, choose **Extract All**, and open the folder that appears.
+2. Double-click **install.cmd**. Windows asks *"Do you want to allow this app to make changes to your device?"* Click **Yes**. This happens once, to add anyzoom Camera. When the window says *anyzoom is installed*, press Enter to close it.
+3. Open **anyzoom** from the Start Menu: press the Windows key and type `anyzoom`.
+4. In your call app (Zoom, Google Meet, Microsoft Teams, Discord or OBS), open its camera or video settings and choose **anyzoom Camera**.
 
-The first time anyzoom opens, it walks you through three short steps: pick
-your camera, frame yourself, then choose anyzoom Camera in your call app. You
-can skip them, and you can open them again from the bottom of the window.
+### The first run
 
-To remove it, run `uninstall.cmd` from `C:\Program Files\anyzoom`.
+The first time anyzoom opens, it walks you through three short steps. You can
+skip them, and you can open them again from the bottom of the window.
+
+<p align="center">
+  <img src="docs/images/setup-1-pick-camera.png" width="640" alt="Setup step 1 of 3, Pick your camera: a camera list and the picture from the camera, with a blue box around the part that is sent">
+</p>
+
+<p align="center">
+  <img src="docs/images/setup-2-frame-yourself.png" width="640" alt="Setup step 2 of 3, Frame yourself: a zoom slider and the blue box around the part of the picture your call will see">
+</p>
+
+<p align="center">
+  <img src="docs/images/setup-3-call-app.png" width="640" alt="Setup step 3 of 3, Use it in a call app: three steps to choose anyzoom Camera in your call app">
+</p>
+
+<p align="center"><sub>Setup screens drawn from the app's own interface code in a browser, not Windows screenshots. The camera picture is Triple E.</sub></p>
 
 ### "Windows protected your PC"
 
 This first release is not code-signed, so SmartScreen may warn when you run
 it. Choose **More info**, then **Run anyway**. If you would rather not trust a
 download, build it yourself from this source (see [Build from source](#build-from-source)).
+
+### Remove anyzoom
+
+1. Quit anyzoom: find its icon in the tray, next to the clock (it may be behind the **^** arrow), right-click it and choose **Quit anyzoom**.
+2. Paste `C:\Program Files\anyzoom` into the File Explorer address bar, double-click **uninstall.cmd**, and click **Yes** at the administrator prompt.
+
+This removes the program, anyzoom Camera, the Start Menu shortcut and the
+Start with Windows setting. Your settings stay in `%APPDATA%\anyzoom`; delete
+that folder too if you want them gone. If the `anyzoom` folder is still there
+afterwards, restart Windows and delete it.
 
 ## Using it
 
@@ -221,9 +244,11 @@ cargo build --release -p anyzoom-vcam-win --lib
 cargo build --release -p anyzoom-app --features custom-protocol
 ```
 
-Copy `target\release\anyzoom.exe`, `anyzoom_vcam.dll` and `WebView2Loader.dll` next to
-the files in `scripts\` and run `install.cmd`. The loader comes from the build
-(`target\release\WebView2Loader.dll`, copied there by the `webview2-com-sys` crate).
+Copy `target\release\anyzoom.exe` and `target\release\anyzoom_vcam.dll` next to the
+files in `scripts\`, add `WebView2Loader.dll` from `target\release\build\webview2-com-sys-*\out\x64\`
+(the `webview2-com-sys` crate writes it there), and run `install.cmd`. The MSVC build
+links the loader into `anyzoom.exe`, so the DLL is not loaded; it is shipped so the
+zip keeps the same layout as the tested one.
 
 On Linux or WSL you can cross-compile with `cargo-xwin`: see
 `scripts/build.sh` and `scripts/package.sh`.
@@ -253,10 +278,10 @@ License 1.1; their licence texts are in [licenses/fonts](licenses/fonts):
 
 The character in them is Triple E, the 3E Labs mascot. The scenes are
 generated images; the key captions on the keyboard scenes were added
-afterwards. The anyzoom window, on its own, on the monitors and in the
-animation, is anyzoom's own interface code drawn in a browser, with a picture
-of Triple E from his webcam as the camera feed. These are not screenshots
-from Windows. In the animation and in the right half of the before-and-after
+afterwards. The setup screens, the anyzoom window on its own, the monitors and
+the animation are anyzoom's own interface code drawn in a browser, with a
+picture of Triple E from his webcam as the camera feed. These are not
+screenshots from Windows. In the animation and in the right half of the before-and-after
 image, that picture is cropped with anyzoom's crop rule; in the animation it
 also eases with the app's time constant, step by step from the same hotkey
 values the code uses.
